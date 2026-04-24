@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Utama — Persona Research & Consulting</title>
+    <style>
+        :root {
+            --navy: #1a1a2e;
+            --gold: #c5a059;
+            --bg: #f8f7f2;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--navy);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 450px;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-top: 8px solid var(--gold);
+            text-align: center;
+        }
+
+        h2 { margin-bottom: 10px; color: var(--navy); }
+        p.subtitle { font-size: 0.9em; color: #666; margin-bottom: 25px; }
+
+        .menu-list { display: none; flex-direction: column; gap: 15px; }
+
+        .btn {
+            display: block;
+            padding: 15px;
+            background: var(--navy);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: 0.3s;
+            border: 1px solid var(--navy);
+        }
+
+        .btn:hover {
+            background: var(--gold);
+            border-color: var(--gold);
+            transform: translateY(-2px);
+        }
+
+        /* Password & Expired Styles */
+        #auth-box { display: block; }
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+        .error-msg { color: #e74c3c; font-size: 0.85em; margin-bottom: 10px; display: none; }
+        .expired-msg { color: #e74c3c; font-weight: bold; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Portal Asesmen Digital</h2>
+    <p class="subtitle">Persona Research & Consulting</p>
+
+    <div id="expired-screen" class="expired-msg">
+        Akses telah berakhir pada 1 Juli 2026.<br>Silakan hubungi admin.
+    </div>
+
+    <div id="auth-box">
+        <input type="password" id="passInput" placeholder="Masukkan Password">
+        <div id="error" class="error-msg">Password salah, silakan coba lagi.</div>
+        <a href="#" class="btn" onclick="checkAccess()">Masuk</a>
+    </div>
+
+    <div id="main-menu" class="menu-list">
+        <a href="kecerdasan_4.html" class="btn">CAT KECERDASAN HOTS</a>
+        <a href="tkp6.html" class="btn">CAT TKP 50 FULL</a>
+        <a href="passhand_a3.html" class="btn">PASS HAND 3</a>
+        <p style="font-size: 10px; color: #999; margin-top: 20px;">Akses berlaku hingga: 01/07/2026</p>
+    </div>
+</div>
+
+<script>
+    const EXPIRY_DATE = new Date('2026-07-01T23:59:59');
+    const CORRECT_PASSWORD = "persona05";
+
+    function checkAccess() {
+        const now = new Date();
+        const input = document.getElementById('passInput').value;
+        const authBox = document.getElementById('auth-box');
+        const mainMenu = document.getElementById('main-menu');
+        const expiredScreen = document.getElementById('expired-screen');
+        const errorMsg = document.getElementById('error');
+
+        // 1. Cek Expired
+        if (now > EXPIRY_DATE) {
+            authBox.style.display = 'none';
+            expiredScreen.style.display = 'block';
+            return;
+        }
+
+        // 2. Cek Password
+        if (input === CORRECT_PASSWORD) {
+            authBox.style.display = 'none';
+            mainMenu.style.display = 'flex';
+        } else {
+            errorMsg.style.display = 'block';
+            document.getElementById('passInput').value = '';
+        }
+    }
+
+    // Memungkinkan tekan "Enter" untuk masuk
+    document.getElementById('passInput').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') checkAccess();
+    });
+</script>
+
+</body>
+</html>

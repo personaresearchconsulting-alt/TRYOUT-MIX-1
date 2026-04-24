@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persona Research & Consulting - PASS HAND 3</title>
+    <style>
+        :root { --navy: #000033; --gold: #D4AF37; --bg: #FDFCF0; --white: #ffffff; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; padding: 15px; user-select: none; }
+        #main-container { width: 100%; max-width: 650px; margin: auto; background: var(--white); border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-top: 8px solid var(--gold); overflow: hidden; margin-bottom: 50px; }
+        .header { background: var(--navy); color: white; padding: 25px; text-align: center; }
+        .header h2 { margin: 0; font-size: 1.3em; text-transform: uppercase; letter-spacing: 1px; }
+        .header p { margin: 5px 0 0; font-size: 0.8em; color: var(--gold); font-weight: bold; }
+        .content { padding: 20px; }
+        .nav-container { margin-top: 20px; padding: 15px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; }
+        .nav-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+        .nav-item { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 11px; background: #fff; border: 1px solid #ddd; border-radius: 5px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .nav-item.active { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+        .nav-item.filled { background: var(--navy); color: white; border-color: var(--navy); }
+        .q-card { min-height: 120px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 600; font-size: 1.2em; color: var(--navy); margin: 20px 0; line-height: 1.6; padding: 0 10px; }
+        .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .btn-opt { padding: 20px; border: 2px solid #eee; border-radius: 15px; cursor: pointer; text-align: center; font-weight: bold; font-size: 1.3em; transition: 0.3s; background: #fff; color: var(--navy); }
+        .btn-opt.selected { background: var(--gold); border-color: var(--gold); transform: scale(1.05); }
+        .res-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .res-table th, .res-table td { border: 1px solid #e2e8f0; padding: 12px; text-align: center; font-size: 14px; }
+        .res-table th { background: #f1f5f9; color: var(--navy); }
+        .badge { padding: 20px; border-radius: 12px; font-weight: bold; text-align: center; margin: 20px 0; font-size: 1.2em; border: 2px solid; }
+        .ms { background: #e8f5e9; color: #2e7d32; border-color: #2e7d32; }
+        .tms { background: #fff3e0; color: #ef6c00; border-color: #ef6c00; }
+        .interpretasi-box { background: #f1f5f9; padding: 25px; border-radius: 15px; border: 1px solid #ddd; text-align: left; }
+        .interpretasi-box h4 { margin-top: 0; color: var(--navy); border-bottom: 2px solid var(--gold); padding-bottom: 8px; margin-bottom: 15px; }
+        .interpretasi-box p { font-size: 14px; line-height: 1.7; color: #444; margin-bottom: 15px; text-align: justify; }
+        .btn-main { width: 100%; padding: 18px; background: var(--gold); border: none; font-weight: bold; border-radius: 12px; cursor: pointer; color: var(--navy); text-transform: uppercase; margin-top: 15px; font-size: 14px; }
+        @media print { .btn-main, .nav-container, .opt-grid, #login-area { display: none !important; } }
+    </style>
+</head>
+<body oncontextmenu="return false">
+
+<div id="main-container">
+    <div class="header">
+        <h2>Persona Research & Consulting</h2>
+        <p>CAT SYSTEM - EVALUASI KEPRIBADIAN 3</p>
+    </div>
+
+    <div class="content">
+        <div id="login-area">
+            <h3 style="text-align:center; color:var(--navy)">Identitas Peserta</h3>
+            <input type="text" id="user-name" placeholder="Ketik Nama Lengkap Anda..." style="width:100%; padding:18px; text-align:center; border-radius:12px; border:2px solid #ddd; margin-bottom:20px; font-size:16px; box-sizing: border-box;">
+            <button class="btn-main" onclick="startTest()">Mulai Assessment PH-2</button>
+        </div>
+
+        <div id="quiz-area" style="display:none">
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:bold; color:#888; margin-bottom:10px;">
+                <span id="q-progress">Soal 1 / 100</span>
+                <span id="label-user" style="color:var(--navy); text-transform: uppercase;"></span>
+            </div>
+            <div class="q-card" id="q-text">Memuat soal...</div>
+            <div class="opt-grid">
+                <button class="btn-opt" id="btn-ya" onclick="recordAnswer('YA')">YA</button>
+                <button class="btn-opt" id="btn-tidak" onclick="recordAnswer('TIDAK')">TIDAK</button>
+            </div>
+            <div class="nav-container">
+                <div class="nav-grid" id="nav-grid"></div>
+            </div>
+        </div>
+
+        <div id="result-area" style="display:none">
+            <div style="text-align:center; margin-bottom:20px;">
+                <h3 style="margin:0; color:var(--navy); font-size:1.4em;">HASIL EVALUASI PSIKOLOGI (PH-2)</h3>
+                <h2 id="display-nama" style="margin: 10px 0; color: var(--gold); text-transform: uppercase;"></h2>
+                <p id="report-date" style="font-size:12px; color:#666;"></p>
+            </div>
+            <table class="res-table">
+                <thead><tr><th>Aspek Kepribadian</th><th>Skor</th><th>Keterangan</th></tr></thead>
+                <tbody id="res-table-body"></tbody>
+            </table>
+            <div id="res-badge"></div>
+            <div class="interpretasi-box">
+                <h4>📖 Analisis Hasil Anda:</h4>
+                <div id="narrative-text"></div>
+            </div>
+            <button class="btn-main" onclick="window.print()">📥 Download Laporan (PDF)</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const bankSoal = [
+        "1. Saya merasa lebih bersemangat saat bekerja dalam tim yang besar.",
+        "2. Saya terkadang merasa malas untuk memulai tugas yang sulit.",
+        "3. Saya sering merasa gelisah tanpa tahu apa penyebabnya.",
+        "4. Menghadiri acara sosial yang ramai adalah hal yang menyenangkan bagi saya.",
+        "5. Saya merasa lebih produktif jika bekerja sendirian tanpa gangguan.",
+        "6. Saya pernah mengabaikan perintah atasan karena yakin rencana saya lebih efektif.",
+        "7. Saya selalu berkata jujur dalam situasi apa pun.",
+        "8. Saya mudah merasa tersinggung oleh perkataan orang lain yang kurang menyenangkan.",
+        "9. Saya bisa tetap tenang meskipun seseorang memancing emosi saya.",
+        "10. Saya pernah berbicara dengan nada kasar saat merasa sangat kecewa.",
+        "11. Saya merasa puas jika bisa membantu orang lain tanpa mengharap imbalan.",
+        "12. Saya sering merasa gugup secara tiba-tiba tanpa alasan yang jelas.",
+        "13. Saya adalah orang yang cepat dalam mengambil keputusan di saat kritis.",
+        "14. Saya sering meragukan kemampuan diri saya sendiri.",
+        "15. Saya pernah sedikit berbohong demi menjaga perasaan orang lain.",
+        "16. Saya merasa percaya diri saat harus berbicara di depan orang banyak.",
+        "17. Hal-hal kecil yang tidak berjalan lancar sering membuat saya tertekan.",
+        "18. Saya tetap bisa berpikir logis saat menghadapi situasi yang berbahaya.",
+        "19. Kadang-kadang saya ingin membalas dendam kepada orang yang menjahati saya.",
+        "20. Saya tidak pernah melanggar hukum atau peraturan sekecil apa pun.",
+        "21. Saya lebih suka menghabiskan waktu luang dengan hobi yang bersifat personal.",
+        "22. Saya sangat mudah memulai percakapan dengan orang yang baru dikenal.",
+        "23. Saya sering merasa cemas akan nasib saya di masa depan.",
+        "24. Saya pernah menggunakan barang milik orang lain tanpa izin.",
+        "25. Saya selalu menantikan kesempatan untuk bertemu orang-orang baru.",
+        "26. Saya cenderung marah besar jika rencana saya tidak berjalan semestinya.",
+        "27. Saya selalu memikirkan konsekuensi sebelum saya melakukan sesuatu.",
+        "28. Saya pernah menerobos lampu merah jika jalanan sedang sepi.",
+        "29. Saya merasa berbakat untuk memimpin sebuah organisasi.",
+        "30. Saya sering merasa minder saat berada di lingkungan orang-orang hebat.",
+        "31. Saya sangat menghargai saran dan kritik dari rekan kerja.",
+        "32. Saya merasa sulit untuk merasa rileks atau santai.",
+        "33. Saya pernah terpikir untuk berbuat kasar kepada orang yang menghina saya.",
+        "34. Saya selalu mengutamakan tata krama dalam setiap pergaulan.",
+        "35. Suasana hati saya sering berubah-ubah dengan sangat cepat.",
+        "36. Saya menikmati saat semua perhatian orang tertuju kepada saya.",
+        "37. Saya memiliki kontrol yang baik atas keinginan-keinginan impulsif saya.",
+        "38. Saya sering melakukan sesuatu secara spontan tanpa rencana.",
+        "39. Teman-teman mengenal saya sebagai pribadi yang supel dan ceria.",
+        "40. Saya sering dihantui oleh bayangan kegagalan dalam ujian.",
+        "41. Aturan dibuat untuk dipatuhi tanpa pengecualian sedikit pun.",
+        "42. Saya pernah sedikit curang agar urusan saya lebih cepat selesai.",
+        "43. Situasi yang penuh persaingan membuat saya semakin bersemangat.",
+        "44. Saya sering merasa bingung jika ada perubahan jadwal yang mendadak.",
+        "45. Saya mudah tersentuh melihat penderitaan orang lain.",
+        "46. Saya mudah tersulut emosi jika ada yang merendahkan martabat saya.",
+        "47. Saya selalu menggunakan logika dibandingkan perasaan dalam bekerja.",
+        "48. Saya terkadang merasa sedih yang mendalam tanpa sebab.",
+        "49. Saya merasa senang jika prestasi saya dipuji oleh banyak orang.",
+        "50. Saya cenderung mengalah demi menghindari pertengkaran.",
+        "51. Bagi saya, janji adalah utang yang wajib ditepati.",
+        "52. Kadang-kadang saya merasa bosan dengan rutinitas hidup saya.",
+        "53. Saya menganggap diri saya sebagai pribadi yang mentalnya stabil.",
+        "54. Tekanan pekerjaan yang berat sering membuat saya merasa stres.",
+        "55. Saya selalu menjaga rahasia yang dipercayakan kepada saya.",
+        "56. Saya pernah mencari alasan yang tidak benar agar tidak dihukum.",
+        "57. Saya cepat beradaptasi dengan perubahan lingkungan yang baru.",
+        "58. Kekhawatiran sering membuat saya sulit untuk beristirahat di malam hari.",
+        "59. Saya sangat disiplin dalam mematuhi jadwal yang telah saya buat.",
+        "60. Saya pernah melanggar komitmen karena kepentingan mendesak.",
+        "61. Saya jarang menyesali perbuatan yang sudah saya lakukan.",
+        "62. Saya merasa tidak nyaman jika harus berada di rumah sendirian.",
+        "63. Saya tetap bisa tersenyum meski sedang dalam masalah berat.",
+        "64. Saya pernah mengeluarkan kata-kata kotor saat sedang marah.",
+        "65. Saya selalu berusaha menjalin komunikasi baik dengan siapa pun.",
+        "66. Saya merasa gelisah jika tahu ada orang yang tidak suka pada saya.",
+        "67. Saya mampu mengendalikan diri saat keinginan saya tidak terpenuhi.",
+        "68. Saya sering mengambil tindakan hanya berdasarkan feeling sesaat.",
+        "69. Nilai moral adalah pedoman utama saya dalam bertindak.",
+        "70. Saya selalu introspeksi diri untuk memperbaiki kekurangan saya.",
+        "71. Saya tidak keberatan mengorbankan waktu pribadi demi kepentingan umum.",
+        "72. Saya sering merasa gemetar saat harus menghadapi situasi baru.",
+        "73. Saya tidak takut mengambil tantangan yang berisiko tinggi.",
+        "74. Saya sering merasa tidak puas dengan hasil kerja saya sendiri.",
+        "75. Saya pernah menceritakan kejelekan teman di belakangnya.",
+        "76. Saya merasa sangat nyaman menjadi pusat perhatian dalam diskusi.",
+        "77. Masalah yang belum selesai sering mengganggu pikiran saya seharian.",
+        "78. Saya mampu bersikap tenang di tengah situasi yang panik.",
+        "79. Saya pernah merasa sangat dendam kepada seseorang.",
+        "80. Saya selalu menjalankan perintah pimpinan dengan penuh dedikasi.",
+        "81. Bekerja di tempat yang sepi membuat saya lebih fokus.",
+        "82. Saya tidak merasa terganggu dengan pergantian rencana yang tiba-tiba.",
+        "83. Saya sering merasa ada sesuatu yang buruk akan menimpa saya.",
+        "84. Saya pernah membawa pulang alat tulis kantor untuk dipakai di rumah.",
+        "85. Berkumpul dengan teman-teman adalah obat penghilang penat bagi saya.",
+        "86. Saya memiliki kesabaran yang tinggi dalam membimbing orang lain.",
+        "87. Saya selalu membuat daftar prioritas sebelum bekerja.",
+        "88. Saya pernah mengabaikan norma demi mencapai tujuan pribadi.",
+        "89. Saya memiliki kemampuan untuk memengaruhi pendapat orang lain.",
+        "90. Saya merasa kurang percaya diri dengan penampilan fisik saya.",
+        "91. Saya teguh dalam memegang prinsip hidup yang saya yakini.",
+        "92. Saya sering merasa sulit untuk menentukan pilihan.",
+        "93. Terkadang saya merasa masa depan saya masih buram.",
+        "94. Saya sangat menghormati hak milik orang lain.",
+        "95. Saya sering merasa kesepian meskipun berada di tengah keramaian.",
+        "96. Saya sangat menyukai pekerjaan yang membutuhkan keberanian fisik.",
+        "97. Saya merasa memiliki potensi yang lebih besar dari orang kebanyakan.",
+        "98. Saya adalah tipe orang yang mudah memberikan maaf.",
+        "99. Saya sangat memperhatikan ketelitian dalam setiap pekerjaan saya.",
+        "100. Saya mudah merasa jenuh jika harus melakukan hal yang sama berulang-ulang."
+    ];
+
+    const keys = {
+        E_Ya: [1, 4, 16, 22, 25, 36, 39, 43, 49, 73, 76, 85, 89, 96, 97],
+        E_Tidak: [5, 21, 50, 81],
+        N_Ya: [3, 8, 12, 14, 17, 23, 26, 30, 32, 35, 40, 44, 48, 52, 54, 58, 62, 66, 72, 74, 77, 83, 90, 92, 93, 95, 100],
+        P_Ya: [6, 10, 15, 19, 24, 28, 33, 38, 42, 46, 56, 60, 64, 68, 75, 79, 84, 88],
+        P_Tidak: [2, 29, 37, 67, 78, 80, 86, 87, 91, 94, 98, 99],
+        L_Ya: [7, 9, 11, 18, 20, 27, 31, 34, 37, 41, 45, 47, 51, 53, 55, 57, 59, 61, 63, 65, 67, 69, 70, 71, 78, 80, 82, 86, 87, 91, 94, 98, 99]
+    };
+
+    let current = 0, userAnswers = new Array(100).fill(null), pNama = "";
+
+    function startTest() {
+        pNama = document.getElementById('user-name').value.trim();
+        if(!pNama) return alert("Silakan isi nama lengkap.");
+        document.getElementById('login-area').style.display = 'none';
+        document.getElementById('quiz-area').style.display = 'block';
+        document.getElementById('label-user').innerText = pNama;
+        initNav(); render();
+    }
+
+    function initNav() {
+        const grid = document.getElementById('nav-grid'); grid.innerHTML = '';
+        for(let i=0; i<100; i++) {
+            let item = document.createElement('div');
+            item.className = 'nav-item'; item.id = 'nav-' + i;
+            item.innerText = i + 1;
+            item.onclick = () => { current = i; render(); };
+            grid.appendChild(item);
+        }
+    }
+
+    function render() {
+        document.getElementById('q-text').innerText = bankSoal[current];
+        document.getElementById('q-progress').innerText = `Soal ${current + 1} / 100`;
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        document.getElementById('nav-' + current).classList.add('active');
+        document.getElementById('btn-ya').className = 'btn-opt' + (userAnswers[current] === 'YA' ? ' selected' : '');
+        document.getElementById('btn-tidak').className = 'btn-opt' + (userAnswers[current] === 'TIDAK' ? ' selected' : '');
+    }
+
+    function recordAnswer(val) {
+        userAnswers[current] = val;
+        document.getElementById('nav-' + current).classList.add('filled');
+        if(current < 99) { current++; render(); }
+        else { calculate(); }
+    }
+
+    function calculate() {
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        document.getElementById('display-nama').innerText = pNama;
+        document.getElementById('report-date').innerText = "Waktu Selesai: " + new Date().toLocaleString();
+
+        let sc = { E: 0, N: 0, P: 0, L: 0 };
+        keys.E_Ya.forEach(n => { if(userAnswers[n-1]==='YA') sc.E++; });
+        keys.E_Tidak.forEach(n => { if(userAnswers[n-1]==='TIDAK') sc.E++; });
+        keys.N_Ya.forEach(n => { if(userAnswers[n-1]==='YA') sc.N++; });
+        keys.P_Ya.forEach(n => { if(userAnswers[n-1]==='YA') sc.P++; });
+        keys.P_Tidak.forEach(n => { if(userAnswers[n-1]==='TIDAK') sc.P++; });
+        keys.L_Ya.forEach(n => { if(userAnswers[n-1]==='YA') sc.L++; });
+
+        const ket = {
+            E: sc.E > 15 ? "Ekstrovert (Aktif)" : (sc.E >= 9 ? "Ambivert (Seimbang)" : "Introvert (Pasif)"),
+            N: sc.N > 15 ? "Labil" : "Stabil",
+            P: sc.P > 14 ? "Keras" : "Normal",
+            L: sc.L > 12 ? "Kurang Jujur" : "Valid"
+        };
+
+        document.getElementById('res-table-body').innerHTML = `
+            <tr><td style="text-align:left"><b>Gaya Bergaul (E)</b></td><td>${sc.E}</td><td>${ket.E}</td></tr>
+            <tr><td style="text-align:left"><b>Ketenangan Hati (N)</b></td><td>${sc.N}</td><td>${ket.N}</td></tr>
+            <tr><td style="text-align:left"><b>Kepedulian Sosial (P)</b></td><td>${sc.P}</td><td>${ket.P}</td></tr>
+            <tr><td style="text-align:left"><b>Skala Kejujuran (L)</b></td><td>${sc.L}</td><td>${ket.L}</td></tr>
+        `;
+
+        const b = document.getElementById('res-badge');
+        // Ambang Batas: L > 12 (TMS) atau N > 15 (TMS)
+        if(sc.L > 12 || sc.N > 15) { b.innerText = "BELUM MEMENUHI STANDAR"; b.className = "badge tms"; }
+        else { b.innerText = "MEMENUHI STANDAR"; b.className = "badge ms"; }
+
+        document.getElementById('narrative-text').innerHTML = `
+            <p><b>1. Gaya Bergaul (E):</b> Mengukur seberapa aktif kamu. Skor tinggi (${sc.E}) berarti kamu orang yang ceria, suka bergaul, dan penuh semangat. Skor rendah berarti kamu lebih tenang.</p>
+            <p><b>2. Ketenangan Hati (N):</b> Mengukur kestabilan emosi. Di seleksi Polri, skor ini <b>tidak boleh lebih dari 15</b>. Skor kamu adalah <b>${sc.N}</b>. Jika terlalu tinggi, tandanya kamu mudah cemas saat ada tekanan.</p>
+            <p><b>3. Kepedulian Sosial (P):</b> Mengukur kepedulian sosial. Skor yang normal menunjukkan kamu bisa mengikuti aturan dan punya rasa empati.</p>
+            <p><b>4. Skala Kejujuran (L):</b> Mengukur kejujuran jawaban. Di seleksi Polri, skor ini <b>tidak boleh lebih dari 12</b>. Skor kamu <b>${sc.L}</b> menunjukkan sejauh mana kamu menjawab dengan apa adanya tanpa dibuat-buat.</p>
+        `;
+    }
+</script>
+</body>
+</html>
